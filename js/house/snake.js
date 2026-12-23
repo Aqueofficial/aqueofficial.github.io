@@ -73,7 +73,7 @@ export function snakeMode() {
     snake.unshift(head);
     if (ate) {
       score++;
-      showMessage(phrase().snakeScore(score));
+      showMessage(() => phrase().snakeScore(score));
       placeFood();
     }
     showOnWindows();
@@ -94,7 +94,7 @@ export function snakeMode() {
 
     const isWide = columns >= 72;
     setMode(textMode(isWide ? `${phrase().scoreWord} ${score}` : String(score)));
-    showMessage(phrase().snakeOver(score, best));
+    showMessage(() => phrase().snakeOver(score, best));
   }
 
   return {
@@ -111,7 +111,7 @@ export function snakeMode() {
       nextStepAt = null;
       placeFood();
       showOnWindows();
-      showMessage(phrase().snakeHelp);
+      showMessage(() => phrase().snakeHelp);
     },
 
     update(time) {

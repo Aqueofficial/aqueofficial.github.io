@@ -52,11 +52,18 @@ a {
   text-underline-offset: 4px;
 }
 
-/* Держит содержимое по центру и не даёт ему прилипнуть к краям */
+/* Держит содержимое по центру и не даёт ему прилипнуть к краям.
+   На обычном экране ширина 1240px, на ультравайде растёт до 2400px. */
 .container {
-  max-width: 1240px;
+  max-width: clamp(1240px, 74vw, 2400px);
   margin: auto;
   padding-inline: clamp(16px, 4vw, 40px);
+}
+
+@media (min-width: 2200px) {
+  body {
+    font-size: 20px;
+  }
 }
 
 /* --- Кнопки и поля --- */

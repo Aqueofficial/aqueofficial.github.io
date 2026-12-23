@@ -7,6 +7,9 @@ import { paintMode } from './modes.js';
 
 const SMOOTH = 0.14;       // как быстро загораются окна в обычных режимах
 const FAST = 0.5;          // и в быстрых: змейка, бегущая строка
+const MIN_COLUMNS = 40;    // сколько окон в ширину на самом узком экране
+const MAX_COLUMNS = 156;   // и на самом широком
+const ROOF_SPACE = 3.4;    // запас над крышей в этажах: ближняя волна выше остальных
 const DRAG_LENGTH = 8;     // насколько сдвинуть палец вбок, чтобы начать рисовать, px
 const MAX_TURN = 0.07;     // насколько дом поворачивается за мышкой, в радианах
 
@@ -51,16 +54,20 @@ export function scrollToHouse() {
 
 // ----- Размеры -----
 
+function limit(number, min, max) {
+  return Math.max(min, Math.min(max, number));
+}
+
 function resize() {
   const width = document.documentElement.clientWidth;
   const isPhone = width < 600;
 
-  // На телефоне 40 окон в ширину, на большом экране до 104
-  const newColumns = Math.max(40, Math.min(104, Math.round(width / 15.5)));
+  // На телефоне 40 окон в ширину, на ультравайде 156
+  const newColumns = limit(Math.round(width / 15.5), MIN_COLUMNS, MAX_COLUMNS);
   const windowWidth = width / (newColumns + 1.5);
   const floorHeight = windowWidth * (isPhone ? 1.95 : 1.6);
 
-  house.style.height = `${floorHeight * (ROWS + 2.4)}px`;
+  house.style.height = `${floorHeight * (ROWS + ROOF_SPACE)}px`;
 
   resizeScene({
     width,
@@ -68,7 +75,7 @@ function resize() {
     windowWidth,
     floorHeight,
     groundY: house.offsetTop + house.offsetHeight - floorHeight / 2,
-    extraColumns: isPhone ? 5 : 9,
+    extraColumns: isPhone ? 5 : Math.max(9, Math.round(newColumns * 0.12)),
   });
 
   if (newColumns !== columns) {

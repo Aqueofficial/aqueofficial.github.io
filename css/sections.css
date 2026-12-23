@@ -171,3 +171,12 @@ footer p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== Ультравайд: места много, ставим проекты в один ряд ===== */
+
+@media (min-width: 2200px) {
+  .project-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px;
+  }
+}

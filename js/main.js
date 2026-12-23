@@ -37,22 +37,23 @@ function playSnake() {
 
 function showCountdown() {
   setMode(countdownMode());
+  showMessage(() => phrase().paintHint);
   scrollToHouse();
 }
 
 function turnOff() {
   turnAllOff();
   setMode(paintMode());
-  showMessage(phrase().paintHint);
+  showMessage(() => phrase().paintHint);
 }
 
 async function copyLink() {
   const link = linkWithName(shownName);
   try {
     await navigator.clipboard.writeText(link);
-    showMessage(phrase().linkCopied(link));
+    showMessage(() => phrase().linkCopied(link));
   } catch {
-    showMessage(phrase().linkManual(link));   // браузер не дал скопировать
+    showMessage(() => phrase().linkManual(link));   // браузер не дал скопировать
   }
 }
 
@@ -63,7 +64,7 @@ function greetFromLink() {
 
   nameInput.value = name;
   showName(name);
-  showMessage(phrase().greeting(name));
+  showMessage(() => phrase().greeting(name));
   return true;
 }
 
@@ -72,7 +73,10 @@ function greetFromLink() {
 nameForm.addEventListener('submit', (event) => {
   event.preventDefault();   // иначе страница перезагрузится
   nameInput.blur();         // прячет клавиатуру на телефоне
-  showName(nameInput.value.trim() || phrase().emptyName);
+
+  const name = nameInput.value.trim();
+  showName(name || phrase().emptyName);
+  showMessage(() => (name ? phrase().greeting(name) : phrase().paintHint));
 });
 
 snakeButton.addEventListener('click', () => {
@@ -92,7 +96,6 @@ onModeChange((mode) => {
 });
 
 onLanguageChange(() => {
-  showMessage(phrase().paintHint);
   if (currentMode().name === 'idle') setMode(idleMode());   // чтобы дом заговорил на новом языке
 });
 
