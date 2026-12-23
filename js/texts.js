@@ -34,7 +34,7 @@ export const polishPage = {
   learning: 'AWS, bezpieczeństwo w chmurze i CI/CD. I asembler w DOSBoxie, tak, w 2026.',
   hobbyTitle: 'A poza tym',
   hobby: 'Gram na elektryku (Yamaha Pacifica) i w kooperacje ze znajomymi. Czasem coś piszę.',
-  contactTitle: 'Mój GitHub',
+  contactTitle: 'Gdzie mnie znaleźć',
   footer: 'Blok na górze to falowiec, takie stoją w Gdańsku na Przymorzu. Narysowany na canvasie, bez bibliotek.',
 };
 

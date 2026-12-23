@@ -148,10 +148,15 @@ footer {
   background: var(--sky);
 }
 
-.github-link {
-  display: inline-block;
-  margin-block: 18px 40px;
+.contact-link {
+  display: block;
+  width: fit-content;
+  margin-top: 18px;
   font: 800 clamp(14px, 4.9vw, 64px)/1.1 Unbounded, sans-serif;
+}
+
+footer p {
+  margin-top: 40px;
 }
 
 #terminal-button {
