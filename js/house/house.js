@@ -7,6 +7,7 @@ import { paintMode } from './modes.js';
 
 const SMOOTH = 0.14;       // как быстро загораются окна в обычных режимах
 const FAST = 0.5;          // и в быстрых: змейка, бегущая строка
+const DRAG_LENGTH = 8;     // насколько сдвинуть палец вбок, чтобы начать рисовать, px
 const MAX_TURN = 0.07;     // насколько дом поворачивается за мышкой, в радианах
 
 const hero = document.querySelector('.hero');
@@ -21,6 +22,7 @@ let turn = 0;
 let wantedTurn = 0;
 let isVisible = true;
 let paintingWith = null;   // true: зажигаем окна, false: гасим, null: не рисуем
+let touchStart = null;     // палец коснулся дома, но ещё непонятно: рисует он или листает
 
 // ----- Режимы -----
 
@@ -73,6 +75,10 @@ function resize() {
     resizeWindows(newColumns);
     mode?.start?.();   // окон стало другое число, показываем всё заново
   }
+
+  // Смена размера стирает холст. Рисуем сразу, не дожидаясь
+  // следующего кадра, иначе дом на мгновение пропадёт.
+  drawScene(turn, performance.now());
 }
 
 // ----- Кадры -----
@@ -104,13 +110,32 @@ function startPainting(event) {
   setWindow(target.column, target.row, paintingWith);
 }
 
-function keepPainting(event) {
+function pressHouse(event) {
+  // Мышка рисует сразу. Палец может просто листать страницу,
+  // поэтому ждём: будет это тап, движение вбок или прокрутка.
+  if (event.pointerType === 'touch') touchStart = event;
+  else startPainting(event);
+}
+
+function moveOverHouse(event) {
+  if (touchStart && Math.abs(event.clientX - touchStart.clientX) > DRAG_LENGTH) {
+    startPainting(touchStart);
+    touchStart = null;
+  }
   if (paintingWith === null) return;
+
   const target = windowUnder(event);
   if (target) setWindow(target.column, target.row, paintingWith);
 }
 
+function releasePointer() {
+  if (touchStart) startPainting(touchStart);   // палец не двигался: это тап
+  stopPointer();
+}
+
+/** Сюда же попадаем, когда браузер решил, что палец листает страницу */
 function stopPointer() {
+  touchStart = null;
   paintingWith = null;
   mode.onPointerUp?.();
 }
@@ -120,13 +145,13 @@ function listenToVisitor() {
   // Во всех остальных режимах по окнам можно рисовать.
   house.addEventListener('pointerdown', (event) => {
     if (mode.onPointerDown) mode.onPointerDown(event);
-    else startPainting(event);
+    else pressHouse(event);
   });
   house.addEventListener('pointermove', (event) => {
     if (mode.onPointerMove) mode.onPointerMove(event);
-    else keepPainting(event);
+    else moveOverHouse(event);
   });
-  window.addEventListener('pointerup', stopPointer);
+  window.addEventListener('pointerup', releasePointer);
   window.addEventListener('pointercancel', stopPointer);
 
   // Дом чуть поворачивается за мышкой

@@ -46,7 +46,7 @@ nav button {
 /* --- Имя и пара слов о себе --- */
 
 .intro {
-  padding-block: clamp(14px, 2.5vh, 40px) 14px;
+  padding-block: clamp(14px, 2vw, 40px) 14px;   /* не vh: от высоты экрана дом дёргался бы при прокрутке */
 }
 
 h1 {
