@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Влад, программист из Гданьска</title>
+  <meta name="claude:search" content="Personal portfolio website of a computer science student in Gdansk, in Russian and Polish. The hero is an interactive snowy apartment block whose windows work as a pixel display: type a name to light it up and copy a link with it, paint windows, play snake or see a New Year countdown. It has a drop-down terminal with commands, projects drawn as lit windows, a home server card with a cat, coursework and a contact link.">
+  <meta name="description" content="Влад: игра, приложение, домашний сервер и дом, который пишет окнами.">
+
+  <!-- Шрифты: Unbounded для заголовков, Onest для текста, Press Start 2P для букв на окнах -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Press+Start+2P&family=Unbounded:wght@600;800&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body>
+
+<!--
+  Русский текст лежит прямо здесь. Польский перевод лежит в js/texts.js.
+  Их связывает атрибут data-text: у элемента data-text="gameAbout"
+  перевод берётся из строки gameAbout.
+-->
+
+<!-- ===== Первый экран: имя, дом, кнопки ===== -->
+<header class="hero" id="top">
+  <!-- На этом холсте JS рисует небо, краны, дом и снег -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <nav>
+      <a href="#projects" data-text="navProjects">Проекты</a>
+      <a href="#study" data-text="navStudy">Учёба</a>
+      <a href="#contact" data-text="navContact">Контакт</a>
+      <button id="language-button" type="button" lang="pl">Polski</button>
+    </nav>
+
+    <div class="intro">
+      <h1 data-text="name">Влад</h1>
+      <p data-text="intro">Учусь на программиста в PJATK в Гданьске, хочу в DevSecOps. С друзьями пилим игру, ещё сделал приложение на двоих, а дома стоит свой сервер.</p>
+    </div>
+  </div>
+
+  <!-- Пустой блок: он держит место под дом и ловит клики по окнам -->
+  <div id="house" role="img" aria-label="Длинный волнистый дом, окна которого работают как экран"></div>
+
+  <div class="container controls">
+    <form id="name-form">
+      <label for="name-input" data-text="nameLabel">Напиши имя, дом его покажет</label>
+      <input id="name-input" maxlength="40" autocomplete="off" enterkeyhint="go">
+      <button class="primary" data-text="lightUp">Зажечь</button>
+    </form>
+
+    <div class="buttons">
+      <button type="button" id="snake-button" aria-pressed="false" data-text="snake">Змейка</button>
+      <button type="button" id="new-year-button" aria-pressed="false" data-text="newYear">До Нового года</button>
+      <button type="button" id="off-button" data-text="turnOff">Погасить всё</button>
+      <button type="button" id="copy-link-button" data-text="copyLink" hidden>Скопировать ссылку с именем</button>
+    </div>
+
+    <p id="message" role="status">Окна можно включать и руками, просто води по ним пальцем или мышкой.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== Проекты ===== -->
+  <section class="projects" id="projects">
+    <div class="container">
+      <h2 data-text="projectsTitle">Над чем сижу</h2>
+
+      <div class="project-grid">
+
+        <article class="project">
+          <img class="window" src="img/game.svg" width="480" height="290" alt="Зомби с фонариком в тёмном коридоре">
+          <h3 data-text="gameTitle">«Вторая смена»</h3>
+          <p data-text="gameAbout">Хоррор на компанию, в духе Lethal Company и R.E.P.O., только вы сами зомби. Вас отправляют в опасную зону таскать лут. Когда страшно, у персонажа растёт пульс, и один из монстров идёт на его стук. Делаем втроём, я техлид: сервер на мне, код ребят тоже смотрю я.</p>
+          <p class="project-status" data-text="gameStatus">Дизайн и архитектуру расписали, теперь учим инструменты</p>
+          <p class="project-tech">Unity, FishNet, Java, Spring Boot, PostgreSQL</p>
+        </article>
+
+        <article class="project">
+          <img class="window" src="img/twogether.svg" width="480" height="290" alt="Две выдры и телефон со списком покупок">
+          <h3>Twogether</h3>
+          <p data-text="appAbout">Мини-приложение в Telegram, которое я сделал для нас двоих. Там общий список покупок, места, фильмы, поездки и календарь. Не можем решить, куда идти или что смотреть, жмём рандом.</p>
+          <p class="project-status" data-text="appStatus">Работает, пользуемся</p>
+          <p class="project-tech">React, Supabase, grammY, Telegram Mini Apps</p>
+        </article>
+
+        <article class="project">
+          <!--
+            Кот на сервере. Эта картинка вставлена прямо в HTML, чтобы JS мог
+            менять её: класс "awake" будит кота, класс "offline" гасит лампочки.
+            Логика лежит в js/cat.js.
+          -->
+          <svg class="window" id="server-picture" viewBox="0 0 480 290" role="img" aria-label="Кот на домашнем сервере">
+            <!-- стена и стол -->
+            <rect width="480" height="290" fill="#ffd86b"/>
+            <rect y="232" width="480" height="58" fill="#c8434f"/>
+            <!-- провод -->
+            <path d="M340 180C420 180 380 250 480 246" stroke="#2a1230" stroke-width="6" fill="none"/>
+            <!-- корпус сервера и три полки -->
+            <rect x="122" y="128" width="236" height="112" rx="8" fill="#2a1230"/>
+            <g fill="#4d2a55">
+              <rect x="136" y="142" width="208" height="24" rx="4"/>
+              <rect x="136" y="172" width="208" height="24" rx="4"/>
+              <rect x="136" y="202" width="208" height="24" rx="4"/>
+            </g>
+            <path d="M210 154H330M210 184H330M210 214H330" stroke="#2a1230" stroke-width="5" stroke-dasharray="7 6"/>
+            <!-- лампочки -->
+            <g class="leds" fill="#6fe0e6">
+              <circle class="blink" cx="152" cy="154" r="5"/>
+              <circle class="blink slow" cx="170" cy="154" r="5"/>
+              <circle class="blink fast" cx="152" cy="184" r="5"/>
+              <circle cx="170" cy="184" r="5"/>
+              <circle class="blink slow" cx="152" cy="214" r="5"/>
+              <circle cx="170" cy="214" r="5" fill="#ee6a6f"/>
+            </g>
+            <!-- кот: хвост, тело, голова, полоски -->
+            <g id="cat" fill="#ee6a6f">
+              <path class="cat-tail" d="M322 122Q384 124 372 76" stroke="#ee6a6f" stroke-width="16" stroke-linecap="round" fill="none"/>
+              <path d="M170 128Q178 66 262 70Q338 74 340 128Z"/>
+              <path d="M140 80L148 52L168 66H188L208 52L214 82Q218 122 178 122Q136 122 140 80Z"/>
+              <path d="M172 101H182L177 107ZM250 72V92M272 72V90M294 77V94" stroke="#2a1230" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- глаза спящего кота -->
+              <g class="when-asleep">
+                <path d="M154 90Q161 97 168 90M186 90Q193 97 200 90" stroke="#2a1230" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <text x="222" y="46" font-size="26">z</text>
+                <text x="246" y="30" font-size="18">z</text>
+              </g>
+              <!-- глаза проснувшегося кота -->
+              <g class="when-awake">
+                <circle cx="161" cy="90" r="9" fill="#ffe9e2"/>
+                <circle cx="193" cy="90" r="9" fill="#ffe9e2"/>
+                <ellipse cx="161" cy="90" rx="3" ry="7" fill="#2a1230"/>
+                <ellipse cx="193" cy="90" rx="3" ry="7" fill="#2a1230"/>
+              </g>
+            </g>
+          </svg>
+          <h3 data-text="serverTitle">Домашний сервер</h3>
+          <p data-text="serverAbout">Маленький комп на Debian, стоит дома. На нём n8n, мониторинг и майнкрафт для друзей. Ещё он будит мой основной комп, когда я не дома. Порты на роутере не открывал.</p>
+          <p class="project-status" id="server-status">Работает с ноября</p>
+          <p class="project-tech">Debian, Docker, Tailscale, Beszel, MikroTik</p>
+        </article>
+
+        <article class="project">
+          <img class="window" src="img/agents.svg" width="480" height="290" alt="Схема: запрос проходит через агента к инструментам">
+          <h3 data-text="agentsTitle">ИИ-агенты</h3>
+          <p data-text="agentsAbout">Ковыряю n8n: модель сама решает, какой инструмент дёрнуть. Ещё написал свой MCP-сервер, через него Claude читает мой CSV. Крутится всё дома, на том же сервере.</p>
+          <p class="project-status" data-text="agentsStatus">Началось с лаб в универе</p>
+          <p class="project-tech">n8n, Python, Claude API, MCP</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Учёба ===== -->
+  <section class="study" id="study">
+    <div class="container study-columns">
+
+      <div>
+        <h2 data-text="studyTitle">Из универа</h2>
+        <dl>
+          <dt>Konfetka</dt>
+          <dd data-text="konfetka">База для фирмы, которая проводит праздники. MariaDB, внутри функции, процедуры, триггеры и вьюхи.</dd>
+          <dt>Projekt Wiatraki</dt>
+          <dd data-text="wiatraki">Ветряки на Java. Лежит на GitLab.</dd>
+          <dt>Vlad Travels</dt>
+          <dd data-text="travels">Блог про путешествия на PHP. Залил на сервер универа.</dd>
+        </dl>
+      </div>
+
+      <div class="now">
+        <h2 data-text="learningTitle">Учу сейчас</h2>
+        <p data-text="learning">AWS, безопасность в облаке и CI/CD. И ассемблер в DOSBox, да, в 2026-м.</p>
+        <h2 data-text="hobbyTitle">А ещё</h2>
+        <p data-text="hobby">Играю на электрогитаре (Yamaha Pacifica) и в кооп с друзьями. Иногда что-нибудь пишу.</p>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Подвал ===== -->
+<footer id="contact">
+  <div class="container">
+    <h2 data-text="contactTitle">Мой гитхаб</h2>
+    <a class="github-link" href="https://github.com/aqueofficial">github.com/aqueofficial</a>
+    <p data-text="footer">Дом сверху это фаловец, такие стоят в Гданьске на Приморье. Нарисован на canvas, без библиотек.</p>
+    <!-- На компьютере терминал открывается ещё и клавишей ~ -->
+    <button type="button" id="terminal-button" aria-label="Терминал">&gt;_</button>
+  </div>
+</footer>
+
+<!-- ===== Терминал: выезжает сверху, логика в js/terminal.js ===== -->
+<div class="terminal" id="terminal" role="dialog" aria-label="Терминал" hidden>
+  <div class="terminal-output" id="terminal-output" role="log"></div>
+  <form class="terminal-line" id="terminal-form">
+    <label for="terminal-input">guest@vlad:~$</label>
+    <input id="terminal-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button type="button" id="terminal-close" aria-label="Закрыть">✕</button>
+  </form>
+</div>
+
+<!-- Отсюда стартует весь JavaScript -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

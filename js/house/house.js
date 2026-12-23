@@ -1,0 +1,163 @@
+// Управляет домом: считает размеры, крутит кадры, ловит мышку и пальцы.
+
+import { ROWS, columns, resizeWindows, animateWindows, setWindow, isWindowLit } from './windows.js';
+import { resizeScene, drawScene, findWindowAt } from './draw.js';
+import { loadPixelFont } from './pixel-text.js';
+import { paintMode } from './modes.js';
+
+const SMOOTH = 0.14;       // как быстро загораются окна в обычных режимах
+const FAST = 0.5;          // и в быстрых: змейка, бегущая строка
+const MAX_TURN = 0.07;     // насколько дом поворачивается за мышкой, в радианах
+
+const hero = document.querySelector('.hero');
+const canvas = document.getElementById('scene');
+const house = document.getElementById('house');
+const noMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let mode;
+const modeListeners = [];
+
+let turn = 0;
+let wantedTurn = 0;
+let isVisible = true;
+let paintingWith = null;   // true: зажигаем окна, false: гасим, null: не рисуем
+
+// ----- Режимы -----
+
+export function currentMode() {
+  return mode;
+}
+
+export function setMode(newMode) {
+  mode = newMode;
+  mode.start?.();
+  house.classList.toggle('playing', mode.name === 'snake');
+  modeListeners.forEach((listener) => listener(mode));
+}
+
+export function onModeChange(listener) {
+  modeListeners.push(listener);
+}
+
+/** Прокручивает страницу к дому, если его не видно целиком */
+export function scrollToHouse() {
+  const box = house.getBoundingClientRect();
+  const isFullyVisible = box.top >= 0 && box.bottom <= innerHeight;
+  if (isFullyVisible) return;
+  house.scrollIntoView({ block: 'center', behavior: noMotion ? 'auto' : 'smooth' });
+}
+
+// ----- Размеры -----
+
+function resize() {
+  const width = document.documentElement.clientWidth;
+  const isPhone = width < 600;
+
+  // На телефоне 40 окон в ширину, на большом экране до 104
+  const newColumns = Math.max(40, Math.min(104, Math.round(width / 15.5)));
+  const windowWidth = width / (newColumns + 1.5);
+  const floorHeight = windowWidth * (isPhone ? 1.95 : 1.6);
+
+  house.style.height = `${floorHeight * (ROWS + 2.4)}px`;
+
+  resizeScene({
+    width,
+    height: hero.offsetHeight,
+    windowWidth,
+    floorHeight,
+    groundY: house.offsetTop + house.offsetHeight - floorHeight / 2,
+    extraColumns: isPhone ? 5 : 9,
+  });
+
+  if (newColumns !== columns) {
+    resizeWindows(newColumns);
+    mode?.start?.();   // окон стало другое число, показываем всё заново
+  }
+}
+
+// ----- Кадры -----
+
+function frame(time) {
+  requestAnimationFrame(frame);
+  if (!isVisible) return;   // дом прокрутили, не тратим батарею
+
+  mode.update?.(time);
+  animateWindows(mode.isFast?.() ? FAST : SMOOTH);
+  if (!noMotion) turn += (wantedTurn - turn) * 0.05;
+  drawScene(turn, time);
+}
+
+// ----- Мышка, пальцы, клавиатура -----
+
+function windowUnder(event) {
+  const box = canvas.getBoundingClientRect();
+  return findWindowAt(event.clientX - box.left, event.clientY - box.top);
+}
+
+function startPainting(event) {
+  const target = windowUnder(event);
+  if (!target) return;
+
+  if (mode.name !== 'paint') setMode(paintMode());
+  // Нажали на тёмное окно: зажигаем. На горящее: гасим.
+  paintingWith = !isWindowLit(target.column, target.row);
+  setWindow(target.column, target.row, paintingWith);
+}
+
+function keepPainting(event) {
+  if (paintingWith === null) return;
+  const target = windowUnder(event);
+  if (target) setWindow(target.column, target.row, paintingWith);
+}
+
+function stopPointer() {
+  paintingWith = null;
+  mode.onPointerUp?.();
+}
+
+function listenToVisitor() {
+  // Если у режима есть свой обработчик (змейка), отдаём событие ему.
+  // Во всех остальных режимах по окнам можно рисовать.
+  house.addEventListener('pointerdown', (event) => {
+    if (mode.onPointerDown) mode.onPointerDown(event);
+    else startPainting(event);
+  });
+  house.addEventListener('pointermove', (event) => {
+    if (mode.onPointerMove) mode.onPointerMove(event);
+    else keepPainting(event);
+  });
+  window.addEventListener('pointerup', stopPointer);
+  window.addEventListener('pointercancel', stopPointer);
+
+  // Дом чуть поворачивается за мышкой
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const fromCenter = event.clientX / innerWidth - 0.5;   // от -0.5 до 0.5
+    wantedTurn = fromCenter * 2 * MAX_TURN;
+  });
+
+  window.addEventListener('keydown', (event) => {
+    const isTyping = event.target instanceof HTMLInputElement;
+    if (!isTyping) mode.onKey?.(event);
+  });
+}
+
+// ----- Старт -----
+
+export function startHouse(firstMode) {
+  resize();
+  setMode(firstMode);
+  listenToVisitor();
+
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver((entries) => {
+    isVisible = entries.at(-1).isIntersecting;
+  }).observe(canvas);
+
+  // Когда шрифт загрузился, рисуем надпись ещё раз, уже нормальными буквами
+  loadPixelFont()
+    .then(() => { if (mode.name !== 'snake') mode.start?.(); })
+    .catch(() => { /* без шрифта будет некрасиво, но будет работать */ });
+
+  requestAnimationFrame(frame);
+}

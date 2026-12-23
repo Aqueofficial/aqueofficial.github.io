@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290">
+  <style>
+    .blink { animation: blink 1.7s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: .15; } }
+    @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+  </style>
+  <rect width="480" height="290" fill="#173b40"/>
+  <path d="M0 0L150 70V205L0 290M480 0L330 70V205L480 290" fill="#102c31"/>
+  <path d="M150 205H330L480 290H0Z" fill="#0c2226"/>
+  <rect x="205" y="98" width="70" height="107" fill="#0c2226"/>
+  <path d="M212 168L480 92V262Z" fill="#ffd86b" opacity=".85"/>
+  <g fill="#8fbf7f">
+  <path d="M118 290V178Q118 150 146 150H168Q194 150 194 178V290Z" fill="#c8434f"/>
+  <path d="M176 172L216 160L220 176L180 194Z"/>
+  <rect x="128" y="92" width="58" height="62" rx="20"/>
+  </g>
+  <path d="M126 104Q132 78 160 84Q190 80 188 108L172 98L160 106L146 97Z" fill="#2a1230"/>
+  <circle cx="150" cy="120" r="7" fill="#fff"/>
+  <circle cx="174" cy="119" r="9" fill="#fff"/>
+  <circle cx="152" cy="121" r="3"/>
+  <circle cx="177" cy="120" r="3"/>
+  <path d="M148 141L156 137L163 142L172 137" stroke="#2a1230" stroke-width="4" fill="none"/>
+  <rect x="206" y="156" width="26" height="18" rx="4" fill="#2a1230"/>
+  <path d="M392 212Q386 150 414 142Q444 150 438 212L428 200L415 212L402 200Z" fill="#2a1230"/>
+  <circle cx="407" cy="166" r="4" fill="#ee6a6f"/>
+  <circle cx="423" cy="166" r="4" fill="#ee6a6f"/>
+  <path d="M22 40H70L80 22L94 58L104 40H140" stroke="#ee6a6f" stroke-width="5" fill="none" class="blink"/>
+</svg>

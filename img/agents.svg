@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290">
+  <rect width="480" height="290" fill="#ee6a6f"/>
+  <g stroke="#2a1230" stroke-width="6" fill="none">
+  <path id="w1" d="M118 145H200"/>
+  <path id="w2" d="M280 145C330 145 320 66 368 66"/>
+  <path id="w3" d="M280 145H368"/>
+  <path id="w4" d="M280 145C330 145 320 224 368 224"/>
+  </g>
+  <rect x="42" y="107" width="76" height="76" rx="12" fill="#ffe9e2"/>
+  <path d="M58 128H102V158H84L74 169V158H58Z" fill="#2a1230"/>
+  <rect x="190" y="93" width="104" height="104" rx="20" fill="#2a1230"/>
+  <rect x="212" y="126" width="60" height="44" rx="10" fill="#ffd86b"/>
+  <circle cx="230" cy="146" r="6" fill="#2a1230"/>
+  <circle cx="254" cy="146" r="6" fill="#2a1230"/>
+  <path d="M242 126V110" stroke="#ffd86b" stroke-width="5"/>
+  <circle cx="242" cy="108" r="6" fill="#ffd86b"/>
+  <g fill="#ffe9e2">
+  <rect x="368" y="34" width="66" height="64" rx="12"/>
+  <rect x="368" y="113" width="66" height="64" rx="12"/>
+  <rect x="368" y="192" width="66" height="64" rx="12"/>
+  </g>
+  <g stroke="#2a1230" stroke-width="5" fill="none">
+  <path d="M384 54H418M384 66H418M384 78H406"/>
+  <ellipse cx="401" cy="131" rx="16" ry="6"/>
+  <path d="M385 131V159Q401 170 417 159V131"/>
+  <path d="M392 212L382 224L392 236M410 212L420 224L410 236"/>
+  </g>
+  <g fill="#6fe0e6">
+  <circle r="8">
+  <animateMotion dur="2.4s" repeatCount="indefinite" path="M118 145H190"/>
+  </circle>
+  <circle r="8">
+  <animateMotion dur="2.4s" repeatCount="indefinite" path="M294 145C330 145 320 66 368 66"/>
+  </circle>
+  <circle r="8">
+  <animateMotion dur="2.4s" begin="-.8s" repeatCount="indefinite" path="M294 145C330 145 320 224 368 224"/>
+  </circle>
+  </g>
+</svg>
