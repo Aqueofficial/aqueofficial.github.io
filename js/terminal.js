@@ -59,6 +59,11 @@ const commands = {
     house.playSnake();
   },
 
+  salut() {
+    closeTerminal();
+    house.celebrate();
+  },
+
   lang() {
     switchLanguage();
     return 'ok';

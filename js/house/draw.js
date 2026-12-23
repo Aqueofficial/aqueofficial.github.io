@@ -1,4 +1,4 @@
-// Рисует всю сцену: небо, краны, дом, снег.
+// Рисует всю сцену: небо, краны, салют, дом, снег.
 //
 // Как получается объём. Дом это длинная волнистая стена. Делим её
 // на вертикальные полосы и для каждой границы между полосами считаем,
@@ -6,6 +6,7 @@
 // Каждое окно это четырёхугольник между двумя соседними границами.
 
 import { ROWS, columns, getWindow } from './windows.js';
+import { drawFireworks } from './fireworks.js';
 
 // ----- Цвета -----
 
@@ -66,6 +67,7 @@ export function drawScene(turn, time) {
   edges = calculateEdges(turn);
 
   drawSky();
+  drawFireworks(pen, time, width, groundY - floorHeight * ROWS);   // до дома, чтобы ракеты вылетали из-за него
   drawHouse();
   drawGround();
   drawSnow(time / 1000);
@@ -157,38 +159,65 @@ function drawSky() {
 
   // На телефоне краны залезали бы на текст
   if (width > 800) {
-    drawCrane(width * 0.61, floorHeight * 16);
-    drawCrane(width * 0.85, floorHeight * 19);
+    const size = floorHeight * (width > 1200 ? 19 : 17);
+    const rightEdge = width * 0.97;
+    drawCrane(rightEdge - size * 0.68, size);   // 0.68 это длина стрелы с грузом
+  }
+  // Второй помещается только на широком экране
+  if (width > 1800) {
+    drawCrane(width * 0.56, floorHeight * 16);
   }
 }
 
-/** Портовый кран. size это его высота. */
+/** Портовый кран. size это его высота, все остальные числа это доли от неё. */
 function drawCrane(x, size) {
   const point = (dx, dy) => [x + dx * size, groundY - dy * size];
 
+  // Главные точки: от них идут все линии, поэтому концы всегда сходятся
+  const cabin = point(0, 0.8);
+  const mastTop = point(-0.05, 1.04);
+  const boomTip = point(0.62, 1.1);
+  const counterweight = point(-0.24, 0.84);
+  const hook = point(0.62, 0.88);
+
+  const thick = Math.max(4, size / 34);
+  const thin = thick * 0.4;
+
   pen.strokeStyle = CRANES;
-  pen.lineWidth = Math.max(4, width / 210);
+  pen.fillStyle = CRANES;
+  pen.lineCap = 'round';
   pen.lineJoin = 'round';
+
+  // ноги и перекладина между ними
+  drawLine(thick, point(-0.14, 0), point(-0.06, 0.74), point(0.06, 0.74), point(0.14, 0));
+  drawLine(thin, point(-0.09, 0.5), point(0.09, 0.5));
+
+  // стрела, мачта и задняя балка
+  drawLine(thick, cabin, boomTip);
+  drawLine(thick, cabin, mastTop);
+  drawLine(thick, cabin, counterweight);
+
+  // тросы: от мачты к концу стрелы и к противовесу, потом вниз к крюку
+  drawLine(thin, counterweight, mastTop, boomTip);
+  drawLine(thin, boomTip, hook);
+
+  // кабина, противовес и груз на крюке
+  drawBox(cabin, size * 0.15, size * 0.1);
+  drawBox(counterweight, size * 0.09, size * 0.1);
+  drawBox(hook, size * 0.12, size * 0.055);
+}
+
+/** Линия через все точки по порядку */
+function drawLine(lineWidth, ...points) {
+  pen.lineWidth = lineWidth;
   pen.beginPath();
-
-  // ноги
-  pen.moveTo(...point(-0.13, 0));
-  pen.lineTo(...point(-0.05, 0.72));
-  pen.lineTo(...point(0.05, 0.72));
-  pen.lineTo(...point(0.13, 0));
-  // балка и стрела
-  pen.moveTo(...point(-0.28, 0.72));
-  pen.lineTo(...point(0.10, 0.72));
-  pen.lineTo(...point(0.62, 1.06));
-  // мачта и трос до конца стрелы
-  pen.moveTo(...point(0, 0.72));
-  pen.lineTo(...point(0, 1));
-  pen.lineTo(...point(0.62, 1.06));
-  // трос с крюком
-  pen.moveTo(...point(0.6, 1.05));
-  pen.lineTo(...point(0.6, 0.74));
-
+  points.forEach(([x, y]) => pen.lineTo(x, y));
   pen.stroke();
+}
+
+/** Прямоугольник с центром в точке */
+function drawBox([x, y], boxWidth, boxHeight) {
+  pen.fillRect(x - boxWidth / 2, y - boxHeight / 2, boxWidth, boxHeight);
 }
 
 // ----- Дом -----

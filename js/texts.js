@@ -40,7 +40,7 @@ export const polishPage = {
 
 export const phrases = {
   ru: {
-    pageTitle: 'Влад, программист из Гданьска',
+    pageTitle: 'Влад',
     otherLanguage: 'Polski',
 
     // Что дом показывает сам, пока его не трогают
@@ -53,6 +53,7 @@ export const phrases = {
 
     paintHint: 'Окна можно включать и руками, просто води по ним пальцем или мышкой.',
     greeting: (name) => `Привет, ${name}! Дом светится для тебя.`,
+    happyNewYear: (year) => `С Новым ${year} годом!`,
     linkCopied: (link) => `Ссылка скопирована: ${link}`,
     linkManual: (link) => `Скопируй ссылку сам: ${link}`,
 
@@ -80,6 +81,7 @@ export const phrases = {
         server: 'как там домашний сервер',
         say: 'написать на доме, например: say Марк',
         snake: 'змейка',
+        salut: 'салют',
         lang: 'сменить язык',
         clear: 'очистить экран',
         exit: 'закрыть терминал',
@@ -88,7 +90,7 @@ export const phrases = {
   },
 
   pl: {
-    pageTitle: 'Vlad, programista z Gdańska',
+    pageTitle: 'Vlad',
     otherLanguage: 'Русский',
 
     houseMessages: ['VLAD', 'SZCZĘŚLIWEGO NOWEGO ROKU!'],
@@ -98,6 +100,7 @@ export const phrases = {
 
     paintHint: 'Okna można też zapalać ręcznie, po prostu przejedź po nich palcem albo myszką.',
     greeting: (name) => `Cześć, ${name}! Blok świeci dla ciebie.`,
+    happyNewYear: (year) => `Szczęśliwego Nowego Roku ${year}!`,
     linkCopied: (link) => `Link skopiowany: ${link}`,
     linkManual: (link) => `Skopiuj link ręcznie: ${link}`,
 
@@ -125,6 +128,7 @@ export const phrases = {
         server: 'co słychać na serwerze',
         say: 'napisz coś na bloku, na przykład: say Marek',
         snake: 'wąż',
+        salut: 'fajerwerki',
         lang: 'zmień język',
         clear: 'wyczyść ekran',
         exit: 'zamknij terminal',

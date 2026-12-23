@@ -6,11 +6,15 @@ import { nameFromLink, linkWithName } from './name-link.js';
 import { startCat } from './cat.js';
 import { startServerStatus } from './server-status.js';
 import { startTerminal } from './terminal.js';
+import { watchNewYear, celebratedYear } from './new-year.js';
 
 import { startHouse, setMode, currentMode, onModeChange, scrollToHouse } from './house/house.js';
 import { turnAllOff } from './house/windows.js';
 import { idleMode, textMode, countdownMode, paintMode } from './house/modes.js';
 import { snakeMode } from './house/snake.js';
+import { launchFireworks } from './house/fireworks.js';
+
+const FIREWORKS_SECONDS = 20;
 
 const nameForm = document.getElementById('name-form');
 const nameInput = document.getElementById('name-input');
@@ -45,6 +49,22 @@ function turnOff() {
   turnAllOff();
   setMode(paintMode());
   showMessage(() => phrase().paintHint);
+}
+
+/** Салют и год на доме */
+function celebrate() {
+  const year = celebratedYear();
+  setMode(textMode(`${year}!`));
+  copyLinkButton.hidden = true;   // на доме сейчас год, а не имя
+  showMessage(() => phrase().happyNewYear(year));
+  launchFireworks(FIREWORKS_SECONDS);
+  window.scrollTo({ top: 0, behavior: 'smooth' });   // салют в небе, оно наверху
+}
+
+function onMidnight() {
+  // Если человек играет в змейку, игру не прерываем, просто пускаем салют
+  if (currentMode().name === 'snake') launchFireworks(FIREWORKS_SECONDS);
+  else celebrate();
 }
 
 async function copyLink() {
@@ -107,5 +127,9 @@ startHouse(idleMode());
 startLanguage();
 startCat();
 startServerStatus();
-startTerminal({ showName, playSnake, turnOff });
+startTerminal({ showName, playSnake, turnOff, celebrate });
 greetFromLink();
+watchNewYear({
+  onMidnight,
+  onFirstDay: () => launchFireworks(FIREWORKS_SECONDS),   // надпись не трогаем: вдруг там имя
+});
