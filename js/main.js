@@ -6,6 +6,7 @@ import { nameFromLink, linkWithName } from './name-link.js';
 import { startCat } from './cat.js';
 import { startServerStatus } from './server-status.js';
 import { startTerminal } from './terminal.js';
+import { startPageColor } from './page-color.js';
 import { watchNewYear, celebratedYear } from './new-year.js';
 import { findSecret } from './secrets.js';
 
@@ -140,6 +141,7 @@ window.addEventListener('hashchange', greetFromLink);
 
 startHouse(idleMode());
 startLanguage();
+startPageColor();
 startCat();
 startServerStatus();
 startTerminal({ showName, playSnake, turnOff, celebrate });
