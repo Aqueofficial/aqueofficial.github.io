@@ -1,34 +1,47 @@
-// Цвет панелей браузера.
+// Цвет панелей браузера на телефоне.
 //
-// Телефон красит полоску вверху экрана в фон страницы (body).
-// Если фон всегда розовый, над фиолетовым разделом видна розовая полоска.
-// Поэтому при прокрутке красим body в цвет раздела, который сейчас наверху.
+// Айфон красит полоски вверху и внизу экрана сам:
+//   верхнюю в цвет фона страницы (body),
+//   нижнюю в цвет элемента, закреплённого у нижнего края (#bottom-edge).
+// Поэтому при прокрутке смотрим, какая часть страницы сейчас у каждого
+// края, и красим их в её цвет. Иначе полоски выбиваются.
+//
+// Цвет части указан в index.html, в атрибуте data-edge-color.
 
-const sections = document.querySelectorAll('.hero, .projects, .study, footer');
+const parts = [...document.querySelectorAll('[data-edge-color]')];
+const bottomEdge = document.getElementById('bottom-edge');
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const rootStyle = getComputedStyle(document.documentElement);
 
-let currentColor = '';
 let isWaiting = false;
 
-function updateColor() {
+/** Цвет той части страницы, которая находится на высоте y от верха экрана */
+function colorAt(y) {
+  // Части идут сверху вниз, нужна последняя, которая началась выше y
+  const part = parts.findLast((element) => element.getBoundingClientRect().top <= y);
+  const variable = (part ?? parts[0]).dataset.edgeColor;   // например --sky
+  return rootStyle.getPropertyValue(variable).trim();
+}
+
+function updateColors() {
   isWaiting = false;
 
-  const topSection = [...sections].findLast((section) => section.getBoundingClientRect().top <= 1);
-  const color = getComputedStyle(topSection ?? sections[0]).backgroundColor;
-  if (color === currentColor) return;
+  const topColor = colorAt(1);
+  document.body.style.backgroundColor = topColor;
+  themeColor.content = topColor;   // это для андроида
 
-  currentColor = color;
-  document.body.style.backgroundColor = color;   // айфон
-  themeColor.content = color;                    // андроид
+  bottomEdge.style.backgroundColor = colorAt(window.innerHeight - 1);
+}
+
+function requestUpdate() {
+  // Прокрутка срабатывает очень часто, поэтому считаем не чаще раза за кадр
+  if (isWaiting) return;
+  isWaiting = true;
+  requestAnimationFrame(updateColors);
 }
 
 export function startPageColor() {
-  // Прокрутка срабатывает очень часто, поэтому считаем не чаще раза за кадр
-  window.addEventListener('scroll', () => {
-    if (isWaiting) return;
-    isWaiting = true;
-    requestAnimationFrame(updateColor);
-  }, { passive: true });
-
-  updateColor();
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  updateColors();
 }

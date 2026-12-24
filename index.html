@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Влад</title>
   <meta name="claude:search" content="Personal portfolio website of a computer science student in Gdansk, in Russian and Polish. The hero is an interactive snowy apartment block whose windows work as a pixel display: type a name to light it up and copy a link with it, paint windows, play snake or see a New Year countdown. It has a drop-down terminal with commands, projects drawn as lit windows, a home server card with a cat, coursework and a contact link.">
   <meta name="description" content="Влад: игра, приложение, домашний сервер и дом, который пишет окнами.">
@@ -43,7 +43,7 @@
 -->
 
 <!-- ===== Первый экран: имя, дом, кнопки ===== -->
-<header class="hero" id="top">
+<header class="hero" id="top" data-edge-color="--sky">
   <!-- На этом холсте JS рисует небо, краны, дом и снег -->
   <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -62,9 +62,9 @@
   </div>
 
   <!-- Пустой блок: он держит место под дом и ловит клики по окнам -->
-  <div id="house" role="img" aria-label="Длинный волнистый дом, окна которого работают как экран"></div>
+  <div id="house" data-edge-color="--wall" role="img" aria-label="Длинный волнистый дом, окна которого работают как экран"></div>
 
-  <div class="container controls">
+  <div class="container controls" data-edge-color="--snow">
     <form id="name-form">
       <label for="name-input" data-text="nameLabel">Напиши имя, дом его покажет</label>
       <input id="name-input" maxlength="40" autocomplete="off" enterkeyhint="go">
@@ -85,7 +85,7 @@
 <main>
 
   <!-- ===== Проекты ===== -->
-  <section class="projects" id="projects">
+  <section class="projects" id="projects" data-edge-color="--wall">
     <div class="container">
       <h2 data-text="projectsTitle">Над чем сижу</h2>
 
@@ -176,7 +176,7 @@
   </section>
 
   <!-- ===== Учёба ===== -->
-  <section class="study" id="study">
+  <section class="study" id="study" data-edge-color="--snow">
     <div class="container study-columns">
 
       <div>
@@ -204,7 +204,7 @@
 </main>
 
 <!-- ===== Подвал ===== -->
-<footer id="contact">
+<footer id="contact" data-edge-color="--sky">
   <div class="container">
     <h2 data-text="contactTitle">Где меня найти</h2>
     <a class="contact-link" href="https://github.com/aqueofficial">github.com/aqueofficial</a>
@@ -214,6 +214,9 @@
     <button type="button" id="terminal-button" aria-label="Терминал">&gt;_</button>
   </div>
 </footer>
+
+<!-- По цвету этой полоски айфон красит нижнюю панель, см. js/page-color.js -->
+<div id="bottom-edge" aria-hidden="true"></div>
 
 <!-- ===== Терминал: выезжает сверху, логика в js/terminal.js ===== -->
 <div class="terminal" id="terminal" role="dialog" aria-label="Терминал" hidden>

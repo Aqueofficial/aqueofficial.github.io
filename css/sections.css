@@ -144,7 +144,7 @@
 /* ===== Подвал ===== */
 
 footer {
-  padding-block: clamp(56px, 8vw, 96px) 40px;
+  padding-block: clamp(56px, 8vw, 96px) calc(40px + env(safe-area-inset-bottom));
   background: var(--sky);
 }
 

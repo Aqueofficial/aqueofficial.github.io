@@ -8,6 +8,7 @@
   flex-direction: column;
   height: min(46vh, 380px);
   padding: 14px clamp(16px, 4vw, 40px);
+  padding-top: calc(14px + env(safe-area-inset-top));
   background: var(--plum);
   color: var(--snow);
   border-bottom: 4px solid var(--lamp);
