@@ -9,13 +9,14 @@ export const ROWS = 11;   // у настоящего фаловца тоже 11 
 export const WARM = 0;
 export const BLUE = 1;
 export const WHITE = 2;
+export const RED = 3;
 
 export let columns = 0;   // сколько окон в ширину, зависит от экрана
 
 // Три массива одной длины, по ячейке на каждое окно
 let lit = [];          // должно ли окно гореть: 0 или 1
 let brightness = [];   // насколько горит прямо сейчас: от 0 до 1
-let colors = [];       // WARM, BLUE или WHITE
+let colors = [];       // WARM, BLUE, WHITE или RED
 
 const indexOf = (column, row) => row * columns + column;
 

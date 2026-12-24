@@ -22,6 +22,7 @@ const LIGHT_COLORS = [
   [255, 216, 107],   // WARM, лампа
   [111, 224, 230],   // BLUE, телевизор
   [255, 240, 224],   // WHITE
+  [255, 92, 112],    // RED, сердце
 ];
 const WALL_DARK = [50, 20, 58];
 const WALL_LIGHT = [80, 37, 86];

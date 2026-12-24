@@ -7,12 +7,14 @@ import { startCat } from './cat.js';
 import { startServerStatus } from './server-status.js';
 import { startTerminal } from './terminal.js';
 import { watchNewYear, celebratedYear } from './new-year.js';
+import { findSecret } from './secrets.js';
 
 import { startHouse, setMode, currentMode, onModeChange, scrollToHouse } from './house/house.js';
 import { turnAllOff } from './house/windows.js';
 import { idleMode, textMode, countdownMode, paintMode } from './house/modes.js';
 import { snakeMode } from './house/snake.js';
 import { launchFireworks } from './house/fireworks.js';
+import { heartMode } from './house/heart.js';
 
 const FIREWORKS_SECONDS = 20;
 
@@ -22,15 +24,26 @@ const snakeButton = document.getElementById('snake-button');
 const newYearButton = document.getElementById('new-year-button');
 const offButton = document.getElementById('off-button');
 const copyLinkButton = document.getElementById('copy-link-button');
+const controls = document.querySelector('.controls');
 
 let shownName = '';   // имя, которое сейчас горит на доме
 
 // ----- Что можно сделать с домом -----
 
 function showName(name) {
+  const secret = findSecret(name);
   shownName = name;
-  setMode(textMode(name));
+  setMode(secret ? heartMode(name) : textMode(name));
+  showMessage(() => secret?.message ?? phrase().greeting(name));
   copyLinkButton.hidden = false;
+  scrollToHouse();
+}
+
+/** Нажали "Зажечь" с пустым полем */
+function sayHello() {
+  setMode(textMode(phrase().emptyName));
+  showMessage(() => phrase().paintHint);
+  copyLinkButton.hidden = true;
   scrollToHouse();
 }
 
@@ -84,7 +97,6 @@ function greetFromLink() {
 
   nameInput.value = name;
   showName(name);
-  showMessage(() => phrase().greeting(name));
   return true;
 }
 
@@ -95,8 +107,8 @@ nameForm.addEventListener('submit', (event) => {
   nameInput.blur();         // прячет клавиатуру на телефоне
 
   const name = nameInput.value.trim();
-  showName(name || phrase().emptyName);
-  showMessage(() => (name ? phrase().greeting(name) : phrase().paintHint));
+  if (name) showName(name);
+  else sayHello();
 });
 
 snakeButton.addEventListener('click', () => {
@@ -113,6 +125,9 @@ onModeChange((mode) => {
   snakeButton.setAttribute('aria-pressed', mode.name === 'snake');
   newYearButton.setAttribute('aria-pressed', mode.name === 'countdown');
   if (mode.name !== 'text') copyLinkButton.hidden = true;
+
+  // Личная фраза встаёт крупно прямо под домом, см. .secret в css/hero.css
+  controls.classList.toggle('secret', Boolean(mode.isSecret));
 });
 
 onLanguageChange(() => {

@@ -119,6 +119,14 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* --- Личная фраза для секретного имени: крупно, сразу под домом --- */
+
+.secret #message {
+  order: -1;
+  margin: 0 0 14px;
+  font: 800 clamp(24px, 4vw, 52px)/1.15 Unbounded, sans-serif;
+}
+
 /* --- Ультравайд: всё чуть крупнее --- */
 
 @media (min-width: 2200px) {
