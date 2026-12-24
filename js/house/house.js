@@ -7,6 +7,7 @@ import { paintMode } from './modes.js';
 
 const SMOOTH = 0.14;       // как быстро загораются окна в обычных режимах
 const FAST = 0.5;          // и в быстрых: змейка, бегущая строка
+const SCROLL_PAUSE = 120;  // сколько ждать после прокрутки, прежде чем рисовать снова, мс
 const MIN_COLUMNS = 40;    // сколько окон в ширину на самом узком экране
 const MAX_COLUMNS = 156;   // и на самом широком
 const ROOF_SPACE = 3.4;    // запас над крышей в этажах: ближняя волна выше остальных
@@ -17,6 +18,7 @@ const hero = document.querySelector('.hero');
 const canvas = document.getElementById('scene');
 const house = document.getElementById('house');
 const noMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouchScreen = matchMedia('(pointer: coarse)').matches;
 
 let mode;
 const modeListeners = [];
@@ -24,6 +26,7 @@ const modeListeners = [];
 let turn = 0;
 let wantedTurn = 0;
 let isVisible = true;
+let lastScrollAt = -Infinity;
 let paintingWith = null;   // true: зажигаем окна, false: гасим, null: не рисуем
 let touchStart = null;     // палец коснулся дома, но ещё непонятно: рисует он или листает
 
@@ -93,6 +96,11 @@ function resize() {
 function frame(time) {
   requestAnimationFrame(frame);
   if (!isVisible) return;   // дом прокрутили, не тратим батарею
+
+  // Пока на телефоне листают страницу, дом замирает. Иначе айфон
+  // не успевает дорисовать текст внизу экрана.
+  const isScrolling = time - lastScrollAt < SCROLL_PAUSE;
+  if (isTouchScreen && isScrolling) return;
 
   mode.update?.(time);
   animateWindows(mode.isFast?.() ? FAST : SMOOTH);
@@ -167,6 +175,10 @@ function listenToVisitor() {
     const fromCenter = event.clientX / innerWidth - 0.5;   // от -0.5 до 0.5
     wantedTurn = fromCenter * 2 * MAX_TURN;
   });
+
+  window.addEventListener('scroll', () => {
+    lastScrollAt = performance.now();
+  }, { passive: true });
 
   window.addEventListener('keydown', (event) => {
     const isTyping = event.target instanceof HTMLInputElement;

@@ -22,7 +22,7 @@ body {
   background: var(--sky);
   color: var(--plum);
   font: 17px/1.55 Onest, system-ui, sans-serif;
-  overflow-x: clip;
+  /* overflow сюда не ставь: айфон начинает обрезать страницу под нижней панелью */
 }
 
 h1, h2, h3 {
