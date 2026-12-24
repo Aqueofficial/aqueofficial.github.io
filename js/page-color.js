@@ -1,18 +1,21 @@
-// Цвет панелей браузера на телефоне.
+// Цвет фона за панелями браузера на телефоне.
 //
-// Айфон красит полоски вверху и внизу экрана сам:
-//   верхнюю в цвет фона страницы (body),
-//   нижнюю в цвет элемента, закреплённого у нижнего края (#bottom-edge).
-// Поэтому при прокрутке смотрим, какая часть страницы сейчас у каждого
-// края, и красим их в её цвет. Иначе полоски выбиваются.
+// Там, где страница не достаёт до края экрана, айфон показывает фон
+// страницы (body). Если этот цвет не совпадает с разделом рядом,
+// видна чужая полоска. Поэтому при прокрутке меняем фон:
+//   листают вниз:  панели прячутся, просвет вверху, берём цвет верхнего края;
+//   листают вверх: панели выезжают, просвет внизу, берём цвет нижнего края.
 //
-// Цвет части указан в index.html, в атрибуте data-edge-color.
+// Цвет каждой части страницы указан в index.html, в data-edge-color.
 
 const parts = [...document.querySelectorAll('[data-edge-color]')];
-const bottomEdge = document.getElementById('bottom-edge');
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const rootStyle = getComputedStyle(document.documentElement);
 
+const SMALL_MOVE = 3;   // дрожание пальца за прокрутку не считаем, px
+
+let lastScroll = window.scrollY;
+let isScrollingDown = false;
 let isWaiting = false;
 
 /** Цвет той части страницы, которая находится на высоте y от верха экрана */
@@ -23,14 +26,29 @@ function colorAt(y) {
   return rootStyle.getPropertyValue(variable).trim();
 }
 
+function updateDirection() {
+  const moved = window.scrollY - lastScroll;
+  if (Math.abs(moved) < SMALL_MOVE) return;
+  isScrollingDown = moved > 0;
+  lastScroll = window.scrollY;
+}
+
+function isPageEnd() {
+  const bottom = window.scrollY + window.innerHeight;
+  return bottom >= document.documentElement.scrollHeight - 1;
+}
+
 function updateColors() {
   isWaiting = false;
+  updateDirection();
 
   const topColor = colorAt(1);
-  document.body.style.backgroundColor = topColor;
-  themeColor.content = topColor;   // это для андроида
+  const bottomColor = colorAt(window.innerHeight - 1);
 
-  bottomEdge.style.backgroundColor = colorAt(window.innerHeight - 1);
+  // В самом конце страницы вниз тянуть уже некуда, и просвет виден под подвалом
+  const isGapOnTop = isScrollingDown && !isPageEnd();
+  document.body.style.backgroundColor = isGapOnTop ? topColor : bottomColor;
+  themeColor.content = topColor;   // это для андроида, у него панель только сверху
 }
 
 function requestUpdate() {

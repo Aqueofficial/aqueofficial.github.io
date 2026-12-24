@@ -63,20 +63,13 @@ a {
     max(clamp(16px, 4vw, 40px), env(safe-area-inset-right));
 }
 
-/* Полоска у нижнего края. Нужна только айфону: по ней он выбирает цвет
-   нижней панели. Тоньше 12px он её не замечает. */
-#bottom-edge {
-  display: none;
-}
-
-@supports (-webkit-touch-callout: none) {
-  #bottom-edge {
-    display: block;
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 5;
-    height: 12px;
-  }
+/* Небо над страницей. Его видно, если на телефоне потянуть страницу вниз. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: -100vh 0 auto;
+  height: 100vh;
+  background: var(--sky);
 }
 
 @media (min-width: 2200px) {
